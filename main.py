@@ -1,23 +1,25 @@
 """Sofa Fluff Denial: Pairwise Image Judge: copy the bundled image to /output/entry.png."""
-import os
+# Fluff everywhere, and nobody here knows anything about it.
 import shutil
+from pathlib import Path
 
-SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sofa.png")
-OUTPUT_PATH = "/output/entry.png"
 MAX_BYTES = 1048576
+IMAGE_NAME = "sofa.png"
 
 
-def main():
-    size = os.path.getsize(SOURCE)
-    if not 0 < size <= MAX_BYTES:
-        raise ValueError(f"image must be at most {MAX_BYTES} bytes")
+def publish():
+    here = Path(__file__).resolve().parent
+    src = here / IMAGE_NAME
+    size = src.stat().st_size
+    assert 0 < size <= MAX_BYTES, f"bad size {size}"
+    dest = Path("/output/entry.png")
     try:
-        os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-        shutil.copyfile(SOURCE, OUTPUT_PATH)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
     except OSError:
         pass
-    print(OUTPUT_PATH)
+    print(dest)
 
 
 if __name__ == "__main__":
-    main()
+    publish()
